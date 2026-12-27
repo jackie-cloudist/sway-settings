@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+# Mic-mute key: mutes every microphone (or unmutes them all if all are muted),
+# so it also works when an app uses a mic other than the default, e.g. AirPods in Teams.
+import json
+import subprocess
+
+sources = [
+    n["id"]
+    for n in json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True).stdout)
+    if n.get("type") == "PipeWire:Interface:Node"
+    and n.get("info", {}).get("props", {}).get("media.class") == "Audio/Source"
+]
+any_live = any(
+    "MUTED" not in subprocess.run(["wpctl", "get-volume", str(i)], capture_output=True, text=True).stdout
+    for i in sources
+)
+for i in sources:
+    subprocess.run(["wpctl", "set-mute", str(i), "1" if any_live else "0"])

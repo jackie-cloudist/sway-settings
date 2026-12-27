@@ -1,0 +1,26 @@
+# Visa indikator och färgtema
+daemonize
+ignore-empty-password
+
+# Snygg mörk bakgrundsfärg (Catppuccin-stil)
+color=1e1e2e
+font="monospace"
+
+# Indikatorinställningar (cirkeln i mitten)
+indicator-radius=100
+indicator-thickness=10
+
+# Färger för cirkeln
+ring-color=b4befe
+inside-color=181825
+line-color=00000000
+text-color=cdd6f4
+
+key-hl-color=a6e3a1
+bs-hl-color=f38ba8
+
+ring-ver-color=89b4fa
+inside-ver-color=181825
+
+ring-wrong-color=f38ba8
+inside-wrong-color=181825

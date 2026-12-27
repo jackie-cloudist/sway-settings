@@ -1,0 +1,15 @@
+[
+    {
+        // Work - Dell
+        "include": "/home/jackie/.config/waybar/bar.jsonc",
+        "output": "Dell Inc. DELL P2725QE 21F1074",
+        "name": "dell",
+        "height": 34
+    },
+    {
+        // Every other screen (laptop, unknown monitors)
+        "include": "/home/jackie/.config/waybar/bar.jsonc",
+        "output": ["!Dell Inc. DELL P2725QE 21F1074", "*"],
+        "name": "default"
+    }
+]

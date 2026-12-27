@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+region=$(slurp) || exit 0
+mkdir -p ~/Pictures/Screenshots
+file=~/Pictures/Screenshots/$(date +%F_%H%M%S).png
+grim -g "$region" "$file" && wl-copy < "$file"

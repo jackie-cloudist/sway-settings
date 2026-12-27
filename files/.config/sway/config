@@ -1,0 +1,200 @@
+# ==============================================================================
+# SWAY CONFIGURATION FILE
+# System: Lenovo Yoga Slim 7 (Wayland / Ubuntu)
+# ==============================================================================
+
+# Import Wayland environment for DBus and Portals
+exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+
+# Mod key (Super / Windows key)
+set $mod Mod4
+
+# Navigation keys (H, J, K + Right Arrow to avoid conflict with Super+L for locking)
+set $left h
+set $down j
+set $up k
+set $right Right
+
+# Applications
+set $term foot
+set $menu wayland-menu
+
+# Resolution & Scaling (Yoga Slim 7 - 2880x1800 @ 120Hz)
+# (Ändra scale till 1.25 eller 1.0 om du vill ha mindre fönster/element)
+output eDP-1 mode 2880x1800@120Hz scale 1.8
+
+# Input Configuration (Swedish Keyboard & Touchpad)
+input "type:keyboard" {
+    xkb_layout se
+}
+
+input "type:touchpad" {
+    dwt enabled
+    tap enabled
+    natural_scroll enabled
+    middle_emulation enabled
+    drag disabled
+}
+
+# ------------------------------------------------------------------------------
+# KEYBINDINGS
+# ------------------------------------------------------------------------------
+
+# Terminal & Launcher
+bindsym $mod+Return exec $term
+bindsym $mod+d exec $menu
+bindsym $mod+n exec nautilus
+
+# Kill focused window
+bindsym $mod+Shift+q kill
+
+# Reload configuration
+bindsym $mod+Shift+c reload
+
+# Exit sway (log out)
+bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+
+# Moving focus
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+
+# Moving windows
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+# Workspaces
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+# Move focused container to workspace
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# Layout toggle
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+f fullscreen
+bindsym $mod+Shift+space floating toggle
+
+# Media & Volume Keys (swayosd)
+bindsym --locked XF86MonBrightnessUp exec swayosd-client --brightness raise
+bindsym --locked XF86MonBrightnessDown exec swayosd-client --brightness lower
+bindsym --locked XF86AudioRaiseVolume exec swayosd-client --output-volume raise
+bindsym --locked XF86AudioLowerVolume exec swayosd-client --output-volume lower
+bindsym --locked XF86AudioMute exec swayosd-client --output-volume mute-toggle
+bindsym --locked XF86AudioMicMute exec ~/.local/bin/mic-mute
+bindsym Print exec sh -c 'grim -t png - | wl-copy -t image/png'
+
+# ------------------------------------------------------------------------------
+# LOCK SCREEN (Super + L)
+# ------------------------------------------------------------------------------
+bindsym $mod+l exec swaylock -f \
+    --screenshots \
+    --effect-scale 0.2 \
+    --effect-blur 5x3 \
+    --effect-scale 5 \
+    --clock \
+    --indicator \
+    --indicator-idle-visible \
+    --indicator-radius 100 \
+    --indicator-thickness 3 \
+    --ring-color 00000000 \
+    --key-hl-color 34bdebff \
+    --bs-hl-color ed8796ff \
+    --inside-color 00000000 \
+    --inside-clear-color 00000000 \
+    --inside-ver-color 00000000 \
+    --inside-wrong-color 00000000 \
+    --ring-clear-color 00000000 \
+    --ring-ver-color 00000000 \
+    --line-color 00000000 \
+    --text-color 8a8a8aff \
+    --text-clear-color f2d5cfff \
+    --text-ver-color 8a8a8aff \
+    --text-wrong-color ed8796ff \
+    --effect-vignette 0.5:0.5 \
+    --effect-compose "color=000000aa"
+
+# Lid Close Action
+bindswitch --locked lid:on exec swaylock -f \
+    --screenshots \
+    --effect-scale 0.2 \
+    --effect-blur 5x3 \
+    --effect-scale 5 \
+    --clock \
+    --indicator \
+    --indicator-radius 100 \
+    --indicator-thickness 3 \
+    --ring-color 00000000 \
+    --key-hl-color 34bdebff \
+    --inside-color 00000000 \
+    --text-color 8a8a8aff \
+    --effect-vignette 0.5:0.5 \
+    --effect-compose "color=000000aa" && systemctl suspend
+
+# Disable default swaybar
+bar {
+    swaybar_command none
+}
+
+# Autostart background processes
+exec systemctl --user start waybar
+exec systemctl --user start swayosd-server
+
+# Global Wayland scaling fix for Electron/Chromium apps
+exec dbus-update-activation-environment --systemd ELECTRON_OZONE_PLATFORM_HINT=auto
+
+# Restart Waybar
+bindsym $mod+Shift+r exec pkill -SIGUSR2 waybar
+
+# Keyring Service
+exec --no-startup-id gnome-keyring-daemon --start --components=secrets
+
+# Tab border
+default_border none
+default_floating_border none
+
+# Navigating Tabs
+bindsym $mod+Left focus left
+bindsym $mod+Shift+Left move left
+exec systemctl --user import-environment SWAYSOCK
+hide_edge_borders --i3 smart
+client.focused #444444 #444444 #ffffff #444444 #444444
+exec systemctl --user start kanshi
+exec_always pkill -HUP -x kanshi
+workspace_layout tabbed
+font pango:Arimo Nerd Font 10
+bindsym $mod+Shift+s exec ~/.local/bin/screenshot-region
+
+# Switch to previous/next workspace
+bindsym $mod+comma workspace prev
+bindsym $mod+period workspace next
+
+# Move the current window/container to the previous/next workspace
+bindsym $mod+Shift+comma move container to workspace prev
+bindsym $mod+Shift+period move container to workspace next
+
+output * bg ~/Pictures/wallpaper/main.jpg fill
+
